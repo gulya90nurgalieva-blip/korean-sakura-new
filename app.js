@@ -106,19 +106,24 @@ return `<div class="wrap"><aside class="lside"><label for="pick" class="sm mut" 
 ${secs.join('')}
 <div class="lnav">${i>0?`<a class="btn" href="#lesson-${i}">← Урок ${i}</a>`:'<span></span>'}<button class="btn ${d?'g':'p'}" id="done" data-i="${i}">${d?'✓ Урок пройден':'Отметить урок пройденным'}</button>${i<24?`<a class="btn" href="#lesson-${i+2}">Урок ${i+2} →</a>`:'<span></span>'}</div></div></div>`};
 
-let dq='',dl='all',dlim=60;
+let dq='',dl='all',dlim=60,dt=-1;
+const topicOf=k=>WORD_TOPICS[k]||[];
+const TCOUNT=TOPICS.map((_,i)=>VOCAB.filter(r=>topicOf(r[0]).includes(i)).length);
 V.dict=()=>{const q=dq.toLowerCase();let rows=dl=='mine'?S.words.map(k=>VOCAB.find(r=>r[0]==k)||[k,ru(k),'',0,'','','']):VOCAB.filter(r=>dl=='all'||String(r[3])==dl);
+if(dt>=0)rows=rows.filter(r=>topicOf(r[0]).includes(dt));
 if(q)rows=rows.filter(r=>r[0].includes(dq)||String(r[1]).toLowerCase().includes(q));const tot=rows.length;rows=rows.slice(0,dlim);
 return `<div class="wrap"><div class="col full"><div class="bh"><h1>Словарь</h1><span class="mut">${VOCAB.length} слов уровней 1–2 · у вас ${S.words.length} в «Моих словах»</span></div>
-<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><input id="dq" placeholder="Поиск по-корейски или по-русски" value="${esc(dq)}" style="flex:1 1 260px" aria-label="Поиск по словарю"><div class="chips">${[['all','Все'],['1','Уровень 1'],['2','Уровень 2'],['mine','Мои слова']].map(([k,t])=>`<button class="chip ${dl==k?'on':''}" data-dl="${k}">${t}</button>`).join('')}</div></div>
-<section class="box" style="padding:6px 20px">${rows.map(r=>{const mine=S.words.includes(r[0]),kn=S.known.includes(r[0]);return `<div class="drow"><div><span class="ko dk">${esc(r[0])}</span> <span class="rd">[${esc(TR(r[0]))}]</span>${r[2]?` <span class="badge b-n">${esc(r[2])}</span>`:''}<div class="dtr">${esc(r[1])}</div>${r[6]?`<div class="ko dex">${esc(r[6])}</div>`:''}</div><button class="say" data-say="${esc(r[0])}" aria-label="Слушать">${SAY}</button><button class="say ${mine?'on':''}" data-star="${esc(r[0])}" aria-label="${mine?'Убрать из моих слов':'В мои слова'}">${mine?(kn?'✓':'★'):'☆'}</button></div>`}).join('')||'<p class="mut">Ничего не найдено.</p>'}</section>
+<section class="box tbar"><label for="dtsel" class="sm mut" style="font-weight:700;display:block;margin-bottom:8px">Темы</label><select id="dtsel" class="tsel"><option value="-1">Все темы</option>${TOPICS.map(([,n],i)=>`<option value="${i}" ${dt==i?'selected':''}>${esc(n)} (${TCOUNT[i]})</option>`).join('')}</select><div class="chips tchips"><button class="chip ${dt<0?'on':''}" data-dt="-1">Все темы</button>${TOPICS.map(([,n],i)=>`<button class="chip ${dt==i?'on':''}" data-dt="${i}">${esc(n)} <span class="cnt">${TCOUNT[i]}</span></button>`).join('')}</div></section>
+${dt>=0?`<div class="thead"><h2 style="margin:0">${esc(TOPICS[dt][1])}</h2><button class="btn p" data-ttrain="${dt}">Тренировать эту тему</button></div>`:''}
+<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><input id="dq" placeholder="Поиск по-корейски или по-русски" value="${esc(dq)}" style="flex:1 1 260px" aria-label="Поиск по словарю"><div class="chips">${[['all','Все уровни'],['1','Уровень 1'],['2','Уровень 2'],['mine','Мои слова']].map(([k,t])=>`<button class="chip ${dl==k?'on':''}" data-dl="${k}">${t}</button>`).join('')}</div></div>
+<div class="dcols">${rows.map(r=>{const mine=S.words.includes(r[0]),kn=S.known.includes(r[0]);return `<div class="dw"><div class="dtop"><span class="ko dk">${esc(r[0])}</span><button class="say sm3" data-say="${esc(r[0])}" aria-label="Слушать">${SAY}</button><button class="say sm3 ${mine?'on':''}" data-star="${esc(r[0])}" aria-label="${mine?'Убрать из моих слов':'В мои слова'}">${mine?(kn?'✓':'★'):'☆'}</button><span class="rd">[${esc(TR(r[0]))}]</span>${r[2]?`<span class="badge b-n">${esc(r[2])}</span>`:''}</div><div class="dtr">${esc(r[1])}</div>${r[6]?`<div class="ko dex">${esc(r[6])}</div>`:''}</div>`}).join('')||'<p class="mut">Ничего не найдено.</p>'}</div>
 ${tot>dlim?`<button class="btn" id="more" style="align-self:center">Показать ещё (${tot-dlim})</button>`:''}
-<p class="sm mut" style="margin:0">Словарь: Базовый словарь корейского языка (한국어기초사전), Национальный институт корейского языка, <a href="https://krdict.korean.go.kr" target="_blank" rel="noopener">krdict.korean.go.kr</a>, лицензия CC BY-SA 2.0 KR. Записи произношения — dicmedia.korean.go.kr.</p></div></div>`};
+<p class="sm mut" style="margin:0">Словарь: Базовый словарь корейского языка (한국어기초사전), Национальный институт корейского языка, <a href="https://krdict.korean.go.kr" target="_blank" rel="noopener">krdict.korean.go.kr</a>, лицензия CC BY-SA 2.0 KR. Записи произношения — dicmedia.korean.go.kr. Темы распределены для этого сайта.</p></div></div>`};
 
-let mode='cards',qi=0,shown=false,ans=null,built=[],opts=null;
-function pool(){let p=S.words.filter(k=>!S.known.includes(k)&&ru(k));if(p.length<4){const extra=LESSONS[S.current].words.map(w=>w[0]).concat(LESSONS.slice(0,Math.max(3,S.current+1)).flatMap(l=>l.words.map(w=>w[0])));p=[...new Set(p.concat(extra))].filter(k=>!S.known.includes(k))}return p.length>=4?p:[...new Set(LESSONS.flatMap(l=>l.words.map(w=>w[0])))]}
+let mode='cards',qi=0,shown=false,ans=null,built=[],opts=null,tt2=-1,tpool=null;
+function pool(){if(tt2>=0){if(!tpool)tpool=VOCAB.filter(r=>topicOf(r[0]).includes(tt2)).map(r=>r[0]).filter((k,i,a)=>a.indexOf(k)==i).sort(()=>Math.random()-.5);if(tpool.length>=4)return tpool}let p=S.words.filter(k=>!S.known.includes(k)&&ru(k));if(p.length<4){const extra=LESSONS[S.current].words.map(w=>w[0]).concat(LESSONS.slice(0,Math.max(3,S.current+1)).flatMap(l=>l.words.map(w=>w[0])));p=[...new Set(p.concat(extra))].filter(k=>!S.known.includes(k))}return p.length>=4?p:[...new Set(LESSONS.flatMap(l=>l.words.map(w=>w[0])))]}
 function nextQ(){qi++;shown=false;ans=null;built=[];opts=null;render()}
-function mark(k,ok){if(!S.words.includes(k))S.words.push(k);S.okc[k]=(S.okc[k]||0)+(ok?1:0);if(ok){addXP(2);if(S.okc[k]>=3&&!S.known.includes(k)){S.known.push(k);toast('Слово «'+k+'» выучено!')}}else{S.okc[k]=0}save()}
+function mark(k,ok){if(tt2<0&&!S.words.includes(k))S.words.push(k);S.okc[k]=(S.okc[k]||0)+(ok?1:0);if(ok){addXP(2);if(S.okc[k]>=3&&!S.known.includes(k)){S.known.push(k);toast('Слово «'+k+'» выучено!')}}else{S.okc[k]=0}save()}
 V.train=()=>{const p=pool(),k=p[qi%p.length],r=ru(k);let body='';
 const mkopts=()=>{if(!opts){const all=[...new Set(p.concat(LESSONS.flatMap(l=>l.words.map(w=>w[0]))))].filter(x=>x!=k&&ru(x)!=r).sort(()=>Math.random()-.5).slice(0,3);opts=[k,...all].sort(()=>Math.random()-.5)}return opts};
 if(mode=='cards')body=`<div class="sm mut">Карточка ${qi%p.length+1} из ${p.length} · нажмите, чтобы перевернуть</div><button class="flash" id="flip"><span class="big">${esc(k)}</span><span class="mut sm">[${esc(TR(k))}]</span>${shown?`<span style="font-size:22px;font-weight:700;text-align:center">${esc(r)}</span>`:'<span class="mut sm">показать перевод</span>'}</button>
@@ -127,7 +132,7 @@ if(mode=='choice'){mkopts();body=`<div class="sm mut">Выберите пере�
 if(mode=='listen'){mkopts();body=`<div class="sm mut">Послушайте и выберите, что прозвучало</div><button class="flash" data-say="${esc(k)}" style="min-height:180px">${SAY.replace('width="18" height="18"','width="54" height="54"')}<span class="mut sm">нажмите, чтобы послушать ещё раз</span></button><div class="opts">${opts.map(o=>`<button data-opt="${esc(o)}" class="${ans?(o==k?'good':o==ans?'wrong':''):''}" ${ans?'disabled':''}><span class="ko" style="font-size:20px">${esc(o)}</span>${ans?`<br><small class="mut">${esc(ru(o))}</small>`:''}</button>`).join('')}</div>${ans?'<button class="btn p" id="nx">Дальше →</button>':''}`}
 if(mode=='build'){const ch=[...k.replace(/ /g,'')];if(!opts)opts=ch.map((c,j)=>[c,j]).sort(()=>Math.random()-.5);const fin=built.length==ch.length,ok=fin&&built.map(j=>ch[j]).join('')==ch.join('');
 body=`<div class="sm mut">Соберите слово: <b style="color:var(--ink)">${esc(r)}</b></div><div class="slot">${built.map(j=>ch[j]).join('')||'&nbsp;'}</div><div class="tiles">${opts.map(([c,j])=>`<button data-tile="${j}" ${built.includes(j)?'disabled':''}>${c}</button>`).join('')}</div>${fin?`<p style="font-weight:800;color:${ok?'var(--ok)':'var(--bad)'}">${ok?'Верно! 잘했어요!':'Правильно: '+esc(k)}</p><button class="btn p" id="nx">Дальше →</button>`:'<button class="btn" id="clr">Стереть</button>'}`}
-return `<div class="wrap"><div class="col"><h1>Тренировки</h1><div class="chips">${[['cards','Карточки'],['choice','Слово → перевод'],['listen','На слух'],['build','Собери слово']].map(([m,t])=>`<button class="chip ${mode==m?'on':''}" data-mode="${m}">${t}</button>`).join('')}</div>
+return `<div class="wrap"><div class="col"><h1>Тренировки</h1>${tt2>=0?`<div class="tip" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0"><span>Тема: <b>${esc(TOPICS[tt2][1])}</b> · ${pool().length} слов</span><button class="btn s" data-ttrain="-1">Тренировать мои слова</button></div>`:''}<div class="chips">${[['cards','Карточки'],['choice','Слово → перевод'],['listen','На слух'],['build','Собери слово']].map(([m,t])=>`<button class="chip ${mode==m?'on':''}" data-mode="${m}">${t}</button>`).join('')}</div>
 <section class="box tbox">${body}</section></div>
 <aside class="side"><section class="box"><span class="sm mut">Цель на сегодня</span><b style="font-size:28px;display:block">${xpToday()} <span class="sm mut">из 20 очков</span></b><div class="bar"><i style="width:${Math.min(100,xpToday()*5)}%"></i></div><p class="sm mut" style="margin:8px 0 0">+2 очка за верный ответ. Слово считается выученным после трёх верных ответов подряд.</p></section>
 <section class="box"><b>Откуда слова</b><p class="sm" style="margin:6px 0 0">Сначала тренируются «Мои слова». Пока их меньше четырёх, берутся слова из ваших уроков. Добавляйте слова звёздочкой в <a href="#dict">Словаре</a> или кнопкой в уроке.</p></section></aside></div>`};
@@ -166,7 +171,7 @@ $('menu').innerHTML=`<div class="sm mut" style="padding:8px 12px">${esc(user.emo
 $('app').innerHTML=m?V.lesson(Math.min(24,Math.max(0,+m[1]-1))):V[h]()}
 let last=location.hash;window.addEventListener('hashchange',()=>{if(location.hash!==last){last=location.hash;render();window.scrollTo(0,0)}});
 
-document.addEventListener('click',async e=>{const t=e.target.closest('[data-say],[data-add],[data-addall],[data-star],[data-dl],[data-mode],[data-mk],[data-opt],[data-tile],[data-u],[data-jump],[data-go],[data-pick],[data-lg],[data-emo],[data-ned],[data-ndel],.k,#flip,#nx,#clr,#done,#addNote,#ava,#logout,#theme,#more');
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-say],[data-add],[data-addall],[data-star],[data-dl],[data-dt],[data-ttrain],[data-mode],[data-mk],[data-opt],[data-tile],[data-u],[data-jump],[data-go],[data-pick],[data-lg],[data-emo],[data-ned],[data-ndel],.k,#flip,#nx,#clr,#done,#addNote,#ava,#logout,#theme,#more');
 if(!t){if(!e.target.closest('.me'))$('menu').classList.remove('open');return}const d=t.dataset;
 if(d.lg){if(d.lg=='create')createProfile();else if(d.lg=='pin')checkPin();else login(d.lg);return}
 if(d.pick!==undefined)return pick(+d.pick);
@@ -182,6 +187,8 @@ if(d.add){toast(addWord(d.add)?'Слово «'+d.add+'» добавлено в �
 if(d.star){const k=d.star;if(S.words.includes(k)){S.words=S.words.filter(x=>x!==k);S.known=S.known.filter(x=>x!==k);toast('Убрано из моих слов')}else{addWord(k);toast('Добавлено в мои слова')}save();render();return}
 if(d.addall){let c=0;LESSONS[+d.addall].words.forEach(([k])=>{if(addWord(k))c++});toast(c?'Добавлено слов: '+c:'Все слова уже в ваших словах');return}
 if(d.dl){dl=d.dl;dlim=60;render();return}
+if(d.dt!==undefined){dt=+d.dt;dlim=60;render();return}
+if(d.ttrain!==undefined){tt2=+d.ttrain;tpool=null;qi=0;shown=false;ans=null;built=[];opts=null;mode='cards';if(location.hash=='#train')render();else location.hash='train';return}
 if(t.id=='more'){dlim+=60;render();return}
 if(d.mode){mode=d.mode;qi=0;shown=false;ans=null;built=[];opts=null;render();return}
 if(t.id=='flip'){shown=!shown;render();return}
@@ -196,7 +203,7 @@ if(d.ndel){S.notes.splice(+d.ndel,1);save();render();return}
 if(d.ned){const i=+d.ned;return dialog(`<h2>Изменить заметку</h2><textarea id="ned" rows="5">${esc(S.notes[i])}</textarea><div class="dact"><button class="btn" data-x="cancel">Отмена</button><button class="btn p" data-x="ok">Сохранить</button></div>`,()=>{S.notes[i]=$('ned').value;save();closeDlg();render()})}
 if(d.u)return adminAct(d.u,+d.i);
 });
-document.addEventListener('change',e=>{if(e.target.id=='pick')location.hash='lesson-'+e.target.value});
+document.addEventListener('change',e=>{if(e.target.id=='pick')location.hash='lesson-'+e.target.value;if(e.target.id=='dtsel'){dt=+e.target.value;dlim=60;render()}});
 document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='pinIn')checkPin();if(e.key=='Enter'&&(e.target.id=='npName'||e.target.id=='npPin'))createProfile()});
 document.addEventListener('input',e=>{const id=e.target.id;if(id=='dq'||id=='uq'){if(id=='dq'){dq=e.target.value;dlim=60}else uq=e.target.value;const pos=e.target.selectionStart;render();const f=$(id);f.focus();f.setSelectionRange(pos,pos)}});
 
